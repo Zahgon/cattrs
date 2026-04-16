@@ -67,3 +67,6 @@ settings.json
 .editorconfig
 .mypy_cache
 .pytest_cache
+
+.aider*
+logs/
