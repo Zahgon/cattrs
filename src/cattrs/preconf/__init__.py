@@ -23,7 +23,7 @@ def wrap(_: Callable[P, Any]) -> Callable[[Callable[..., T]], Callable[P, T]]:
     """Wrap a `Converter` `__init__` in a type-safe way."""
 
     def impl(x: Callable[..., T]) -> Callable[P, T]:
-        return x
+        pass
 
     return impl
 

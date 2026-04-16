@@ -1124,7 +1124,7 @@ def iterable_unstructure_factory(
             return unstructure_to or cl
 
     def unstructure_iterable(iterable, _seq_cl=unstructure_to or cl, _hook=handler):
-        return _seq_cl(_hook(i) for i in iterable)
+        pass
 
     return unstructure_iterable
 

@@ -112,9 +112,7 @@ def create_default_dis_func(
             }
 
             def dis_func(data: Mapping[Any, Any]) -> type | None:
-                if not isinstance(data, Mapping):
-                    raise ValueError("Only input mappings are supported.")
-                return final_mapping[data[best_discriminator]]
+                pass
 
             return dis_func
 
@@ -162,22 +160,12 @@ def create_default_dis_func(
     if fallback is None:
 
         def dis_func(data: Mapping[Any, Any]) -> type[AttrsInstance] | None:
-            if not isinstance(data, Mapping):
-                raise ValueError("Only input mappings are supported")
-            for k, v in uniq_attrs_dict.items():
-                if k in data:
-                    return v
-            raise ValueError("Couldn't disambiguate")
+            pass
 
     else:
 
         def dis_func(data: Mapping[Any, Any]) -> type[AttrsInstance] | None:
-            if not isinstance(data, Mapping):
-                raise ValueError("Only input mappings are supported")
-            for k, v in uniq_attrs_dict.items():
-                if k in data:
-                    return v
-            return fallback
+            pass
 
     return dis_func
 

@@ -79,7 +79,7 @@ class FunctionDispatch:
         return None
 
     def get_num_fns(self) -> int:
-        return len(self._handler_pairs)
+        pass
 
     def copy_to(self, other: FunctionDispatch, skip: int = 0) -> None:
         other._handler_pairs = self._handler_pairs[:-skip] + other._handler_pairs
@@ -184,7 +184,7 @@ class MultiStrategyDispatch(Generic[Hook]):
         self.dispatch.cache_clear()
 
     def get_num_fns(self) -> int:
-        return self._function_dispatch.get_num_fns()
+        pass
 
     def copy_to(self, other: MultiStrategyDispatch, skip: int = 0) -> None:
         self._function_dispatch.copy_to(other._function_dispatch, skip=skip)

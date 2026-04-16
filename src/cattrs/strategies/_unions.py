@@ -16,7 +16,7 @@ __all__ = [
 
 def default_tag_generator(typ: type) -> str:
     """Return the class name."""
-    return typ.__name__
+    pass
 
 
 def configure_tagged_union(
@@ -61,7 +61,7 @@ def configure_tagged_union(
         default_handler = converter.get_structure_hook(default)
 
         def structure_default(val: dict, _cl=default, _h=default_handler):
-            return _h(val, _cl)
+            pass
 
         tag_to_hook = defaultdict(lambda: structure_default)
         cl_to_tag = defaultdict(lambda: default)
@@ -76,10 +76,7 @@ def configure_tagged_union(
                 _dh=default_handler,
                 _default=default,
             ) -> union:
-                if _tag_name in val:
-                    val = val.copy()
-                    return _tag_to_hook[val.pop(_tag_name)](val)
-                return _dh(val, _default)
+                pass
 
         else:
 
@@ -91,9 +88,7 @@ def configure_tagged_union(
                 _dh=default_handler,
                 _default=default,
             ) -> union:
-                if _tag_name in val:
-                    return _tag_to_hook[val[_tag_name]](val)
-                return _dh(val, _default)
+                pass
 
     else:
         if getattr(converter, "forbid_extra_keys", False):
@@ -101,15 +96,14 @@ def configure_tagged_union(
             def structure_tagged_union(
                 val: dict, _, _tag_to_cl=tag_to_hook, _tag_name=tag_name
             ) -> union:
-                val = val.copy()
-                return _tag_to_cl[val.pop(_tag_name)](val)
+                pass
 
         else:
 
             def structure_tagged_union(
                 val: dict, _, _tag_to_cl=tag_to_hook, _tag_name=tag_name
             ) -> union:
-                return _tag_to_cl[val[_tag_name]](val)
+                pass
 
     def unstructure_tagged_union(
         val: union,
@@ -117,9 +111,7 @@ def configure_tagged_union(
         _cl_to_tag=cl_to_tag,
         _tag_name=tag_name,
     ) -> dict:
-        res = _exact_cl_unstruct_hooks[val.__class__](val)
-        res[_tag_name] = _cl_to_tag[val.__class__]
-        return res
+        pass
 
     converter.register_unstructure_hook(union, unstructure_tagged_union)
     converter.register_structure_hook(union, structure_tagged_union)
@@ -130,10 +122,10 @@ def configure_tagged_union(
         unstruct_handler = converter.get_unstructure_hook(cl)
 
         def structure_union_member(val: dict, _cl=cl, _h=struct_handler) -> cl:
-            return _h(val, _cl)
+            pass
 
         def unstructure_union_member(val: union, _h=unstruct_handler) -> dict:
-            return _h(val)
+            pass
 
         tag_to_hook[tag] = structure_union_member
         exact_cl_unstruct_hooks[cl] = unstructure_union_member
@@ -178,106 +170,11 @@ def configure_union_passthrough(
 
     def make_structure_native_union(exact_type: Any) -> Callable:
         # `exact_type` is likely to be a subset of the entire configured union (`args`).
-        literal_values = {
-            v for t in exact_type.__args__ if is_literal(t) for v in t.__args__
-        }
-
-        # We have no idea what the actual type of `val` will be, so we can't
-        # use it blindly with an `in` check since it might not be hashable.
-        # So we do an additional check when handling literals.
-        # Note: do no use `literal_values` here, since {0, False} gets reduced to {0}
-        literal_classes = {
-            v.__class__
-            for t in exact_type.__args__
-            if is_literal(t)
-            for v in t.__args__
-        }
-
-        non_literal_classes = {
-            get_newtype_base(t) or t
-            for t in exact_type.__args__
-            if not is_literal(t) and ((get_newtype_base(t) or t) in args)
-        }
-
-        # We augment the set of allowed classes with any configured subclasses of
-        # the exact subclasses.
-        non_literal_classes |= {
-            a for a in args if any(is_subclass(a, c) for c in non_literal_classes)
-        }
-
-        # We check for spillover - union types not handled by the strategy.
-        # If spillover exists and we fail to validate our types, we call
-        # further into the converter with the rest.
-        spillover = {
-            a
-            for a in exact_type.__args__
-            if (get_newtype_base(a) or a) not in non_literal_classes
-            and not is_literal(a)
-        }
-
-        # By default, when floats are part of the union, accept ints too.
-        if (
-            accept_ints_as_floats
-            and int in args
-            and float in args
-            and float in non_literal_classes
-            and int not in non_literal_classes
-        ):
-            non_literal_classes.add(int)
-
-        if spillover:
-            spillover_type = (
-                Union[tuple(spillover)] if len(spillover) > 1 else next(iter(spillover))
-            )
-
-            def structure_native_union(
-                val: Any,
-                _: Any,
-                classes=non_literal_classes,
-                vals=literal_values,
-                converter=converter,
-                spillover=spillover_type,
-            ) -> exact_type:
-                if val.__class__ in literal_classes and val in vals:
-                    return val
-                if val.__class__ in classes:
-                    return val
-                return converter.structure(val, spillover)
-
-        else:
-
-            def structure_native_union(
-                val: Any, _: Any, classes=non_literal_classes, vals=literal_values
-            ) -> exact_type:
-                if val.__class__ in literal_classes and val in vals:
-                    return val
-                if val.__class__ in classes:
-                    return val
-                raise TypeError(f"{val} ({val.__class__}) not part of {_}")
-
-        return structure_native_union
+        pass
 
     def contains_native_union(exact_type: Any) -> bool:
         """Can we handle this type?"""
-        if is_union_type(exact_type):
-            type_args = set(exact_type.__args__)
-            # We special case optionals, since they are very common
-            # and are handled a little more efficiently by default.
-            if len(type_args) == 2 and type(None) in type_args:
-                return False
-
-            literal_classes = {
-                lit_arg.__class__
-                for t in type_args
-                if is_literal(t)
-                for lit_arg in t.__args__
-            }
-            non_literal_types = {
-                get_newtype_base(t) or t for t in type_args if not is_literal(t)
-            }
-
-            return (literal_classes | non_literal_types) & args
-        return False
+        pass
 
     converter.register_structure_hook_factory(
         contains_native_union, make_structure_native_union

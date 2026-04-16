@@ -18,9 +18,7 @@ T = TypeVar("T")
 
 
 def validate_date(v: Any, _):
-    if not isinstance(v, date):
-        raise ValueError(f"Expected date, got {v}")
-    return v
+    pass
 
 
 class PyyamlConverter(Converter):

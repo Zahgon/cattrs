@@ -59,7 +59,7 @@ def configure_converter(converter: BaseConverter):
             elif is_subclass(args[0], bytes):
 
                 def key_handler(k: bytes):
-                    return b85encode(k).decode("utf8")
+                    pass
 
         return converter.gen_unstructure_mapping(
             cl, unstructure_to=unstructure_to, key_handler=key_handler

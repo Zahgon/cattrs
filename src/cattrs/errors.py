@@ -34,7 +34,7 @@ class BaseValidationError(ExceptionGroup, CattrsError):
         return obj
 
     def derive(self, excs: Sequence[Exception]) -> Self:
-        return self.__class__(self.message, excs, self.cl)
+        pass
 
 
 class IterableValidationNote(str):

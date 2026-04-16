@@ -334,11 +334,7 @@ class BaseConverter:
     @property
     def unstruct_strat(self) -> UnstructureStrategy:
         """The default way of unstructuring ``attrs`` classes."""
-        return (
-            UnstructureStrategy.AS_DICT
-            if self._unstructure_attrs == self.unstructure_attrs_asdict
-            else UnstructureStrategy.AS_TUPLE
-        )
+        pass
 
     @overload
     def register_unstructure_hook(self, cls: UnstructureHookT) -> UnstructureHookT: ...
@@ -433,14 +429,7 @@ class BaseConverter:
 
             def decorator(factory):
                 # Is this an extended factory (takes a converter too)?
-                if _is_extended_factory(factory):
-                    self._unstructure_func.register_func_list(
-                        [(predicate, factory, "extended")]
-                    )
-                else:
-                    self._unstructure_func.register_func_list(
-                        [(predicate, factory, True)]
-                    )
+                pass
 
             return decorator
 
@@ -571,14 +560,7 @@ class BaseConverter:
             # Decorator use.
             def decorator(factory):
                 # Is this an extended factory (takes a converter too)?
-                if _is_extended_factory(factory):
-                    self._structure_func.register_func_list(
-                        [(predicate, factory, "extended")]
-                    )
-                else:
-                    self._structure_func.register_func_list(
-                        [(predicate, factory, True)]
-                    )
+                pass
 
             return decorator
         self._structure_func.register_func_list(
@@ -629,31 +611,15 @@ class BaseConverter:
 
     def unstructure_attrs_astuple(self, obj: Any) -> tuple[Any, ...]:
         """Our version of `attrs.astuple`, so we can call back to us."""
-        attrs = fields(obj.__class__)
-        dispatch = self._unstructure_func.dispatch
-        res = []
-        for a in attrs:
-            name = a.name
-            v = getattr(obj, name)
-            res.append(dispatch(a.type or v.__class__)(v))
-        return tuple(res)
+        pass
 
     def _unstructure_seq(self, seq: Sequence[T]) -> Sequence[T]:
         """Convert a sequence to primitive equivalents."""
-        # We can reuse the sequence class, so tuples stay tuples.
-        dispatch = self._unstructure_func.dispatch
-        return seq.__class__(dispatch(e.__class__)(e) for e in seq)
+        pass
 
     def _unstructure_mapping(self, mapping: Mapping[T, V]) -> Mapping[T, V]:
         """Convert a mapping of attr classes to primitive equivalents."""
-
-        # We can reuse the mapping class, so dicts stay dicts and OrderedDicts
-        # stay OrderedDicts.
-        dispatch = self._unstructure_func.dispatch
-        return mapping.__class__(
-            (dispatch(k.__class__)(k), dispatch(v.__class__)(v))
-            for k, v in mapping.items()
-        )
+        pass
 
     # note: Use UnionType when 3.11 is released as
     # the behaviour of @final is changed. This would
@@ -664,7 +630,7 @@ class BaseConverter:
 
         By default, just unstructures the instance.
         """
-        return self._unstructure_func.dispatch(obj.__class__)(obj)
+        pass
 
     # Python primitives to classes.
 
@@ -672,9 +638,7 @@ class BaseConverter:
         self, cl: type[T]
     ) -> SimpleStructureHook[Mapping[str, Any], T]:
         """Create and return a hook for structuring generics."""
-        return make_dict_structure_fn(
-            cl, self, _cattrs_prefer_attrib_converters=self._prefer_attrib_converters
-        )
+        pass
 
     def _gen_attrs_union_structure(
         self, cl: Any, use_literals: bool = True
@@ -684,22 +648,7 @@ class BaseConverter:
 
         :param use_literals: Whether to consider literal fields.
         """
-        dis_fn = self._get_dis_func(cl, use_literals=use_literals)
-        has_none = NoneType in cl.__args__
-
-        if has_none:
-
-            def structure_attrs_union(obj, _) -> cl:
-                if obj is None:
-                    return None
-                return self.structure(obj, dis_fn(obj))
-
-        else:
-
-            def structure_attrs_union(obj, _):
-                return self.structure(obj, dis_fn(obj))
-
-        return structure_attrs_union
+        pass
 
     @staticmethod
     def _structure_call(obj: Any, cl: type[T]) -> Any:
@@ -709,270 +658,62 @@ class BaseConverter:
         we know we can skip the ``if`` s. Use for ``str``, ``bytes``, ``enum``,
         etc.
         """
-        return cl(obj)
+        pass
 
     @staticmethod
     def _structure_simple_literal(val, type):
-        if val not in type.__args__:
-            raise CattrsError(f"{val} not in literal {type}")
-        return val
+        pass
 
     @staticmethod
     def _structure_enum_literal(val, type):
-        vals = {(x.value if isinstance(x, Enum) else x): x for x in type.__args__}
-        try:
-            return vals[val]
-        except KeyError:
-            raise CattrsError(f"{val} not in literal {type}") from None
+        pass
 
     def _structure_newtype(self, val: UnstructuredValue, type) -> StructuredValue:
-        base = get_newtype_base(type)
-        return self.get_structure_hook(base)(val, base)
+        pass
 
     def _structure_final_factory(self, type):
-        base = get_final_base(type)
-        res = self.get_structure_hook(base)
-        return lambda v, _, __base=base: res(v, __base)
+        pass
 
     # Attrs classes.
 
     def structure_attrs_fromtuple(self, obj: tuple[Any, ...], cl: type[T]) -> T:
         """Load an attrs class from a sequence (tuple)."""
-        conv_obj = []  # A list of converter parameters.
-        for a, value in zip(fields(cl), obj):
-            # We detect the type by the metadata.
-            converted = self._structure_attribute(a, value)
-            conv_obj.append(converted)
-
-        return cl(*conv_obj)
+        pass
 
     def _structure_attribute(self, a: Attribute | Field, value: Any) -> Any:
         """Handle an individual attrs attribute."""
-        type_ = a.type
-        attrib_converter = getattr(a, "converter", None)
-        if self._prefer_attrib_converters and attrib_converter:
-            # A attrib converter is defined on this attribute, and
-            # prefer_attrib_converters is set to give these priority over registered
-            # structure hooks. So, pass through the raw value, which attrs will flow
-            # into the converter
-            return value
-        if type_ is None:
-            # No type metadata.
-            return value
-
-        try:
-            return self._structure_func.dispatch(type_)(value, type_)
-        except StructureHandlerNotFoundError:
-            if attrib_converter:
-                # Return the original value and fallback to using an attrib converter.
-                return value
-            raise
+        pass
 
     def structure_attrs_fromdict(self, obj: Mapping[str, Any], cl: type[T]) -> T:
         """Instantiate an attrs class from a mapping (dict)."""
-        # For public use.
-
-        conv_obj = {}  # Start with a fresh dict, to ignore extra keys.
-        for a in fields(cl):
-            try:
-                val = obj[a.name]
-            except KeyError:
-                continue
-
-            # try .alias and .name because this code also supports dataclasses!
-            conv_obj[getattr(a, "alias", a.name)] = self._structure_attribute(a, val)
-
-        return cl(**conv_obj)
+        pass
 
     def _structure_deque(self, obj: Iterable[T], cl: Any) -> deque[T]:
         """Convert an iterable to a potentially generic deque."""
-        if is_bare(cl) or cl.__args__[0] in ANIES:
-            res = deque(obj)
-        else:
-            elem_type = cl.__args__[0]
-            handler = self._structure_func.dispatch(elem_type)
-            if self.detailed_validation:
-                errors = []
-                res = deque()
-                ix = 0  # Avoid `enumerate` for performance.
-                for e in obj:
-                    try:
-                        res.append(handler(e, elem_type))
-                    except Exception as e:
-                        msg = IterableValidationNote(
-                            f"Structuring {cl} @ index {ix}", ix, elem_type
-                        )
-                        e.__notes__ = [*getattr(e, "__notes__", []), msg]
-                        errors.append(e)
-                    finally:
-                        ix += 1
-                if errors:
-                    raise IterableValidationError(
-                        f"While structuring {cl!r}", errors, cl
-                    )
-            else:
-                res = deque(handler(e, elem_type) for e in obj)
-        return res
+        pass
 
     def _structure_set(
         self, obj: Iterable[T], cl: Any, structure_to: type = set
     ) -> Set[T]:
         """Convert an iterable into a potentially generic set."""
-        if is_bare(cl) or cl.__args__[0] in ANIES:
-            return structure_to(obj)
-        elem_type = cl.__args__[0]
-        handler = self._structure_func.dispatch(elem_type)
-        if self.detailed_validation:
-            errors = []
-            res = set()
-            ix = 0
-            for e in obj:
-                try:
-                    res.add(handler(e, elem_type))
-                except Exception as exc:
-                    msg = IterableValidationNote(
-                        f"Structuring {structure_to.__name__} @ element {e!r}",
-                        ix,
-                        elem_type,
-                    )
-                    exc.__notes__ = [*getattr(exc, "__notes__", []), msg]
-                    errors.append(exc)
-                finally:
-                    ix += 1
-            if errors:
-                raise IterableValidationError(f"While structuring {cl!r}", errors, cl)
-            return res if structure_to is set else structure_to(res)
-        if structure_to is set:
-            return {handler(e, elem_type) for e in obj}
-        return structure_to([handler(e, elem_type) for e in obj])
+        pass
 
     def _structure_frozenset(
         self, obj: Iterable[T], cl: Any
     ) -> FrozenSetSubscriptable[T]:
         """Convert an iterable into a potentially generic frozenset."""
-        return self._structure_set(obj, cl, structure_to=frozenset)
+        pass
 
     def _structure_dict(self, obj: Mapping[T, V], cl: Any) -> dict[T, V]:
         """Convert a mapping into a potentially generic dict."""
-        if is_bare(cl) or cl.__args__ == (Any, Any):
-            return dict(obj)
-        key_type, val_type = cl.__args__
-
-        if self.detailed_validation:
-            key_handler = self._structure_func.dispatch(key_type)
-            val_handler = self._structure_func.dispatch(val_type)
-            errors = []
-            res = {}
-
-            for k, v in obj.items():
-                try:
-                    value = val_handler(v, val_type)
-                except Exception as exc:
-                    msg = IterableValidationNote(
-                        f"Structuring mapping value @ key {k!r}", k, val_type
-                    )
-                    exc.__notes__ = [*getattr(exc, "__notes__", []), msg]
-                    errors.append(exc)
-                    continue
-
-                try:
-                    key = key_handler(k, key_type)
-                    res[key] = value
-                except Exception as exc:
-                    msg = IterableValidationNote(
-                        f"Structuring mapping key @ key {k!r}", k, key_type
-                    )
-                    exc.__notes__ = [*getattr(exc, "__notes__", []), msg]
-                    errors.append(exc)
-
-            if errors:
-                raise IterableValidationError(f"While structuring {cl!r}", errors, cl)
-            return res
-
-        if key_type in ANIES:
-            val_conv = self._structure_func.dispatch(val_type)
-            return {k: val_conv(v, val_type) for k, v in obj.items()}
-        if val_type in ANIES:
-            key_conv = self._structure_func.dispatch(key_type)
-            return {key_conv(k, key_type): v for k, v in obj.items()}
-        key_conv = self._structure_func.dispatch(key_type)
-        val_conv = self._structure_func.dispatch(val_type)
-        return {key_conv(k, key_type): val_conv(v, val_type) for k, v in obj.items()}
+        pass
 
     def _structure_optional(self, obj, union):
-        if obj is None:
-            return None
-        if AnnotationForwardRef is not None and isinstance(union, AnnotationForwardRef):
-            union = union.evaluate()
-        union_params = union.__args__
-        other = union_params[0] if union_params[1] is NoneType else union_params[1]
-        # We can't actually have a Union of a Union, so this is safe.
-        return self._structure_func.dispatch(other)(obj, other)
+        pass
 
     def _structure_tuple(self, obj: Iterable, tup: type[T]) -> T:
         """Deal with structuring into a tuple."""
-        tup_params = None if tup in (Tuple, tuple) else tup.__args__
-        has_ellipsis = tup_params and tup_params[-1] is Ellipsis
-        if tup_params is None or (has_ellipsis and tup_params[0] in ANIES):
-            # Just a Tuple. (No generic information.)
-            return tuple(obj)
-        if has_ellipsis:
-            # We're dealing with a homogenous tuple, tuple[int, ...]
-            tup_type = tup_params[0]
-            conv = self._structure_func.dispatch(tup_type)
-            if self.detailed_validation:
-                errors = []
-                res = []
-                ix = 0
-                for e in obj:
-                    try:
-                        res.append(conv(e, tup_type))
-                    except Exception as exc:
-                        msg = IterableValidationNote(
-                            f"Structuring {tup} @ index {ix}", ix, tup_type
-                        )
-                        exc.__notes__ = [*getattr(exc, "__notes__", []), msg]
-                        errors.append(exc)
-                    finally:
-                        ix += 1
-                if errors:
-                    raise IterableValidationError(
-                        f"While structuring {tup!r}", errors, tup
-                    )
-                return tuple(res)
-            return tuple(conv(e, tup_type) for e in obj)
-
-        # We're dealing with a heterogenous tuple.
-        exp_len = len(tup_params)
-        if self.detailed_validation:
-            errors = []
-            res = []
-            for ix, (t, e) in enumerate(zip(tup_params, obj)):
-                try:
-                    conv = self._structure_func.dispatch(t)
-                    res.append(conv(e, t))
-                except Exception as exc:
-                    msg = IterableValidationNote(
-                        f"Structuring {tup} @ index {ix}", ix, t
-                    )
-                    exc.__notes__ = [*getattr(exc, "__notes__", []), msg]
-                    errors.append(exc)
-            if len(obj) != exp_len:
-                problem = "Not enough" if len(res) < exp_len else "Too many"
-                exc = ValueError(f"{problem} values in {obj!r} to structure as {tup!r}")
-                msg = f"Structuring {tup}"
-                exc.__notes__ = [*getattr(exc, "__notes__", []), msg]
-                errors.append(exc)
-            if errors:
-                raise IterableValidationError(f"While structuring {tup!r}", errors, tup)
-            return tuple(res)
-
-        if len(obj) != exp_len:
-            problem = "Not enough" if len(obj) < len(tup_params) else "Too many"
-            raise ValueError(f"{problem} values in {obj!r} to structure as {tup!r}")
-        return tuple(
-            [self._structure_func.dispatch(t)(e, t) for t, e in zip(tup_params, obj)]
-        )
+        pass
 
     def _get_dis_func(
         self,
@@ -1253,111 +994,52 @@ class Converter(BaseConverter):
         return super().register_structure_hook_factory(predicate, factory)
 
     def get_structure_newtype(self, type: type[T]) -> Callable[[Any, Any], T]:
-        base = get_newtype_base(type)
-        handler = self.get_structure_hook(base)
-        return lambda v, _: handler(v, base)
+        pass
 
     def gen_unstructure_annotated(self, type):
-        origin = type.__origin__
-        return self.get_unstructure_hook(origin)
+        pass
 
     def gen_structure_annotated(self, type) -> Callable:
         """A hook factory for annotated types."""
-        origin = type.__origin__
-        hook = self.get_structure_hook(origin)
-        return lambda v, _: hook(v, origin)
+        pass
 
     def gen_unstructure_typeddict(self, cl: Any) -> Callable[[dict], dict]:
         """Generate a TypedDict unstructure function.
 
         Also apply converter-scored modifications.
         """
-        return make_typeddict_dict_unstruct_fn(cl, self)
+        pass
 
     def gen_unstructure_attrs_fromdict(
         self, cl: type[T]
     ) -> Callable[[T], dict[str, Any]]:
-        origin = get_origin(cl)
-        attribs = fields(origin or cl)
-        if attrs_has(cl) and any(isinstance(a.type, str) for a in attribs):
-            # PEP 563 annotations - need to be resolved.
-            resolve_types(origin or cl)
-        attrib_overrides = {
-            a.name: self.type_overrides[a.type]
-            for a in attribs
-            if a.type in self.type_overrides
-        }
-
-        return make_dict_unstructure_fn(
-            cl, self, _cattrs_omit_if_default=self.omit_if_default, **attrib_overrides
-        )
+        pass
 
     def gen_unstructure_optional(self, cl: type[T]) -> Callable[[T], Any]:
         """Generate an unstructuring hook for optional types."""
-        union_params = cl.__args__
-        other = union_params[0] if union_params[1] is NoneType else union_params[1]
-
-        if isinstance(other, TypeVar):
-            handler = self.unstructure
-        else:
-            handler = self.get_unstructure_hook(other)
-
-        def unstructure_optional(val, _handler=handler):
-            return None if val is None else _handler(val)
-
-        return unstructure_optional
+        pass
 
     def gen_structure_typeddict(self, cl: Any) -> Callable[[dict, Any], dict]:
         """Generate a TypedDict structure function.
 
         Also apply converter-scored modifications.
         """
-        return make_typeddict_dict_struct_fn(
-            cl, self, _cattrs_detailed_validation=self.detailed_validation
-        )
+        pass
 
     def gen_structure_attrs_fromdict(
         self, cl: type[T]
     ) -> Callable[[Mapping[str, Any], Any], T]:
-        origin = get_origin(cl)
-        attribs = fields(origin or cl if is_generic(cl) else cl)
-        if attrs_has(cl) and any(isinstance(a.type, str) for a in attribs):
-            # PEP 563 annotations - need to be resolved.
-            resolve_types(origin or cl)
-        attrib_overrides = {
-            a.name: self.type_overrides[a.type]
-            for a in attribs
-            if a.type in self.type_overrides
-        }
-        return make_dict_structure_fn(
-            cl,
-            self,
-            _cattrs_forbid_extra_keys=self.forbid_extra_keys,
-            _cattrs_prefer_attrib_converters=self._prefer_attrib_converters,
-            _cattrs_detailed_validation=self.detailed_validation,
-            _cattrs_use_alias=self.use_alias,
-            **attrib_overrides,
-        )
+        pass
 
     def gen_unstructure_iterable(
         self, cl: Any, unstructure_to: Any = None
     ) -> IterableUnstructureFn:
-        unstructure_to = self._unstruct_collection_overrides.get(
-            get_origin(cl) or cl, unstructure_to or list
-        )
-        h = iterable_unstructure_factory(cl, self, unstructure_to=unstructure_to)
-        self._unstructure_func.register_cls_list([(cl, h)], direct=True)
-        return h
+        pass
 
     def gen_unstructure_hetero_tuple(
         self, cl: Any, unstructure_to: Any = None
     ) -> HeteroTupleUnstructureFn:
-        unstructure_to = self._unstruct_collection_overrides.get(
-            get_origin(cl) or cl, unstructure_to or tuple
-        )
-        h = make_hetero_tuple_unstructure_fn(cl, self, unstructure_to=unstructure_to)
-        self._unstructure_func.register_cls_list([(cl, h)], direct=True)
-        return h
+        pass
 
     def gen_unstructure_mapping(
         self,
@@ -1377,32 +1059,12 @@ class Converter(BaseConverter):
     def gen_structure_counter(
         self, cl: type[CounterT]
     ) -> SimpleStructureHook[Mapping[Any, Any], CounterT]:
-        h = mapping_structure_factory(
-            cl,
-            self,
-            structure_to=Counter,
-            val_type=int,
-            detailed_validation=self.detailed_validation,
-        )
-        self._structure_func.register_cls_list([(cl, h)], direct=True)
-        return h
+        pass
 
     def gen_structure_mapping(
         self, cl: Any
     ) -> SimpleStructureHook[Mapping[Any, Any], Any]:
-        structure_to = get_origin(cl) or cl
-        if structure_to in (
-            MutableMapping,
-            AbcMutableMapping,
-            Mapping,
-            AbcMapping,
-        ):  # These default to dicts
-            structure_to = dict
-        h = mapping_structure_factory(
-            cl, self, structure_to, detailed_validation=self.detailed_validation
-        )
-        self._structure_func.register_cls_list([(cl, h)], direct=True)
-        return h
+        pass
 
     def copy(
         self,

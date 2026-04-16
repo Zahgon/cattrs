@@ -36,13 +36,7 @@ def use_class_methods(
     if structure_method_name:
 
         def make_class_method_structure(cl: type[T]) -> Callable[[Any, type[T]], T]:
-            fn = getattr(cl, structure_method_name)
-            n_parameters = len(signature(fn).parameters)
-            if n_parameters == 1:
-                return lambda v, _: fn(v)
-            if n_parameters == 2:
-                return lambda v, _: fn(v, converter)
-            raise TypeError("Provide a class method with one or two arguments.")
+            pass
 
         converter.register_structure_hook_factory(
             lambda t: hasattr(t, structure_method_name), make_class_method_structure
@@ -51,13 +45,7 @@ def use_class_methods(
     if unstructure_method_name:
 
         def make_class_method_unstructure(cl: type[T]) -> Callable[[T], T]:
-            fn = getattr(cl, unstructure_method_name)
-            n_parameters = len(signature(fn).parameters)
-            if n_parameters == 1:
-                return fn
-            if n_parameters == 2:
-                return lambda self_: fn(self_, converter)
-            raise TypeError("Provide a method with no or one argument.")
+            pass
 
         converter.register_unstructure_hook_factory(
             lambda t: hasattr(t, unstructure_method_name), make_class_method_unstructure

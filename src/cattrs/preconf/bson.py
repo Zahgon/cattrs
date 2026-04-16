@@ -74,19 +74,14 @@ def configure_converter(converter: BaseConverter):
             elif is_subclass(args[0], bytes):
 
                 def key_handler(k):
-                    return b85encode(k).decode("utf8")
+                    pass
 
         return converter.gen_unstructure_mapping(
             cl, unstructure_to=unstructure_to, key_handler=key_handler
         )
 
     def gen_structure_mapping(cl: Any) -> StructureHook:
-        args = getattr(cl, "__args__", None)
-        if args and is_subclass(args[0], bytes):
-            h = mapping_structure_factory(cl, converter, key_type=Base85Bytes)
-        else:
-            h = mapping_structure_factory(cl, converter)
-        return h
+        pass
 
     converter.register_structure_hook(Base85Bytes, lambda v, _: b85decode(v))
     converter.register_unstructure_hook_factory(is_mapping, gen_unstructure_mapping)

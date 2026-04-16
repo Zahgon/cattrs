@@ -56,26 +56,7 @@ def configure_converter(converter: Converter) -> None:
     converter.register_structure_hook(date, lambda v, _: date.fromisoformat(v))
 
     def unstructure_mapping_factory(cl: Any, unstructure_to=None):
-        key_handler = str
-        args = getattr(cl, "__args__", None)
-        if args:
-            if is_subclass(args[0], str) and is_subclass(args[0], Enum):
-
-                def key_handler(v):
-                    return v.value
-
-            else:
-                # It's possible the handler for the key type has been overridden.
-                # (For example base85 encoding for bytes.)
-                # In that case, we want to use the override.
-
-                kh = converter.get_unstructure_hook(args[0])
-                if kh != identity:
-                    key_handler = kh
-
-        return converter.gen_unstructure_mapping(
-            cl, unstructure_to=unstructure_to, key_handler=key_handler
-        )
+        pass
 
     converter._unstructure_func.register_func_list(
         [

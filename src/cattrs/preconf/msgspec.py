@@ -54,10 +54,7 @@ class MsgspecJsonConverter(Converter):
         self, unstructure_as: Any, **kwargs: Any
     ) -> Callable[[Any], bytes]:
         """Produce a `dumps` hook for the given type."""
-        unstruct_hook = self.get_unstructure_hook(unstructure_as)
-        if unstruct_hook in (identity, to_builtins):
-            return self.encoder.encode
-        return self.dumps
+        pass
 
     def loads(self, data: bytes, cl: type[T], **kwargs: Any) -> T:
         """Decode and structure `cl` from the provided JSON bytes."""
@@ -65,7 +62,7 @@ class MsgspecJsonConverter(Converter):
 
     def get_loads_hook(self, cl: type[T]) -> Callable[[bytes], T]:
         """Produce a `loads` hook for the given type."""
-        return partial(self.loads, cl=cl)
+        pass
 
 
 def configure_converter(converter: Converter) -> None:
@@ -129,16 +126,7 @@ def configure_passthroughs(converter: Converter) -> None:
 
 def seq_unstructure_factory(type, converter: Converter) -> UnstructureHook:
     """The msgspec unstructure hook factory for sequences."""
-    if is_bare(type):
-        type_arg = Any
-    else:
-        args = get_args(type)
-        type_arg = args[0]
-    handler = converter.get_unstructure_hook(type_arg, cache_result=False)
-
-    if handler in (identity, to_builtins):
-        return handler
-    return converter.gen_unstructure_iterable(type)
+    pass
 
 
 def mapping_unstructure_factory(type, converter: BaseConverter) -> UnstructureHook:
@@ -175,23 +163,7 @@ def msgspec_attrs_unstructure_factory(
         msgspec_skips_private: Whether the msgspec library skips unstructuring
             private attributes, making us do the work.
     """
-    origin = get_origin(type)
-    attribs = fields(origin or type)
-    if attrs_has(type) and any(isinstance(a.type, str) for a in attribs):
-        resolve_types(type)
-        attribs = fields(origin or type)
-
-    if msgspec_skips_private and any(
-        attr.name.startswith("_")
-        or (
-            converter.get_unstructure_hook(attr.type, cache_result=False)
-            not in (identity, to_builtins)
-        )
-        for attr in attribs
-    ):
-        return converter.gen_unstructure_attrs_fromdict(type)
-
-    return to_builtins
+    pass
 
 
 def namedtuple_unstructure_factory(

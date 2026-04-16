@@ -106,7 +106,7 @@ def list_structure_factory(type: type, converter: BaseConverter) -> StructureHoo
     if is_bare(type) or type.__args__[0] in ANIES:
 
         def structure_list(obj: Iterable[T], _: type = type) -> list[T]:
-            return list(obj)
+            pass
 
         return structure_list
 
@@ -123,33 +123,14 @@ def list_structure_factory(type: type, converter: BaseConverter) -> StructureHoo
         def structure_list(
             obj: Iterable[T], _: type = type, _handler=handler, _elem_type=elem_type
         ) -> list[T]:
-            errors = []
-            res = []
-            ix = 0  # Avoid `enumerate` for performance.
-            for e in obj:
-                try:
-                    res.append(handler(e, _elem_type))
-                except Exception as e:
-                    msg = IterableValidationNote(
-                        f"Structuring {type} @ index {ix}", ix, elem_type
-                    )
-                    e.__notes__ = [*getattr(e, "__notes__", []), msg]
-                    errors.append(e)
-                finally:
-                    ix += 1
-            if errors:
-                raise IterableValidationError(
-                    f"While structuring {type!r}", errors, type
-                )
-
-            return res
+            pass
 
     else:
 
         def structure_list(
             obj: Iterable[T], _: type = type, _handler=handler, _elem_type=elem_type
         ) -> list[T]:
-            return [_handler(e, _elem_type) for e in obj]
+            pass
 
     return structure_list
 
@@ -165,7 +146,7 @@ def homogenous_tuple_structure_factory(
     if is_bare(type) or type.__args__[0] in ANIES:
 
         def structure_tuple(obj: Iterable[T], _: type = type) -> tuple[T, ...]:
-            return tuple(obj)
+            pass
 
         return structure_tuple
 
@@ -182,14 +163,14 @@ def homogenous_tuple_structure_factory(
         list_structure = list_structure_factory(type, converter)
 
         def structure_tuple(obj: Iterable[T], _: type = type) -> tuple[T, ...]:
-            return tuple(list_structure(obj, _))
+            pass
 
     else:
 
         def structure_tuple(
             obj: Iterable[T], _: type = type, _handler=handler, _elem_type=elem_type
         ) -> tuple[T, ...]:
-            return tuple([_handler(e, _elem_type) for e in obj])
+            pass
 
     return structure_tuple
 

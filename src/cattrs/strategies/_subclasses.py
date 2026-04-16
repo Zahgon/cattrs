@@ -111,7 +111,7 @@ def _include_subclasses_without_union_strategy(
         subclass_union = _get_union_type(cl, parent_subclass_tree)
 
         def cls_is_cl(cls, _cl=cl):
-            return cls is _cl
+            pass
 
         if overrides is not None:
             base_struct_hook = make_dict_structure_fn(cl, converter, **overrides)
@@ -123,7 +123,7 @@ def _include_subclasses_without_union_strategy(
         if subclass_union is None:
 
             def struct_hook(val: dict, _, _cl=cl, _base_hook=base_struct_hook) -> cl:
-                return _base_hook(val, _cl)
+                pass
 
         else:
             dis_fn = converter._get_dis_func(subclass_union, overrides=overrides)
@@ -142,10 +142,7 @@ def _include_subclasses_without_union_strategy(
                 If val is disambiguated to a subclass, dispatch on its exact runtime
                 type.
                 """
-                dis_cl = _dis_fn(val)
-                if dis_cl is _cl:
-                    return _base_hook(val, _cl)
-                return _c.structure(val, dis_cl)
+                pass
 
         def unstruct_hook(
             val: parent_subclass_tree[0],
@@ -158,9 +155,7 @@ def _include_subclasses_without_union_strategy(
 
             If val is an instance of a subclass, dispatch on its exact runtime type.
             """
-            if val.__class__ is _cl:
-                return _base_hook(val)
-            return _c.unstructure(val, unstructure_as=val.__class__)
+            pass
 
         # This needs to use function dispatch, using singledispatch will again
         # match A and all subclasses, which is not what we want.
@@ -224,14 +219,14 @@ def _include_subclasses_with_union_strategy(
     for cl, hook in original_unstruct_hooks.items():
 
         def cls_is_cl(cls, _cl=cl):
-            return cls is _cl
+            pass
 
         converter.register_unstructure_hook_func(cls_is_cl, hook)
 
     for cl, hook in original_struct_hooks.items():
 
         def cls_is_cl(cls, _cl=cl):
-            return cls is _cl
+            pass
 
         converter.register_structure_hook_func(cls_is_cl, hook)
 
@@ -243,7 +238,7 @@ def _include_subclasses_with_union_strategy(
         # In the second pass, we overwrite the hooks with the union hook.
 
         def cls_is_cl(cls, _cl=cl):
-            return cls is _cl
+            pass
 
         converter.register_unstructure_hook_func(cls_is_cl, unstruct_hook)
         subclasses = tuple(
@@ -259,6 +254,6 @@ def _include_subclasses_with_union_strategy(
             struct_hook = converter.get_structure_hook(u)
 
             def sh(payload: dict, _, _u=u, _s=struct_hook) -> cl:
-                return _s(payload, _u)
+                pass
 
             converter.register_structure_hook_func(cls_is_cl, sh)
